@@ -1,4 +1,4 @@
-const answers = [
+const defaultAnswers = [
   'Beri sedikit waktu lagi.',
   'Kamu sudah tahu jawabannya.',
   'Tidak semua hal perlu dipaksakan.',
@@ -16,6 +16,49 @@ const answers = [
   'Tidak apa-apa untuk berubah pikiran.',
   'Mulailah dari yang bisa kamu lakukan.'
 ];
+
+const answersPool = (typeof window !== 'undefined' && Array.isArray(window.ANSWERS) && window.ANSWERS.length > 0)
+  ? window.ANSWERS
+  : defaultAnswers;
+
+const approvalRegex = /^(ya[—,]?|boleh[—,]?|silakan|lanjutkan|teruskan)\b/i;
+
+const approvalPool = answersPool.filter((text) => approvalRegex.test(text));
+const otherPool = answersPool.filter((text) => !approvalRegex.test(text));
+
+let availableApprovals = [];
+let availableOthers = [];
+
+function refillIfEmpty() {
+  if (availableApprovals.length === 0) {
+    availableApprovals = [...approvalPool];
+  }
+  if (availableOthers.length === 0) {
+    availableOthers = [...otherPool];
+  }
+}
+
+function pickFrom(list) {
+  const index = Math.floor(Math.random() * list.length);
+  const [chosen] = list.splice(index, 1);
+  return chosen;
+}
+
+function getRandomAnswer() {
+  // Bias ringan ke jawaban "approval" agar tidak terasa selalu penolakan.
+  // Jika salah satu pool kosong, fallback ke pool yang ada.
+  refillIfEmpty();
+
+  const hasApprovals = availableApprovals.length > 0;
+  const hasOthers = availableOthers.length > 0;
+
+  if (!hasApprovals && hasOthers) return pickFrom(availableOthers);
+  if (!hasOthers && hasApprovals) return pickFrom(availableApprovals);
+  if (!hasApprovals && !hasOthers) return '';
+
+  const useApproval = Math.random() < 0.45;
+  return useApproval ? pickFrom(availableApprovals) : pickFrom(availableOthers);
+}
 
 const book = document.querySelector('#book');
 const answer = document.querySelector('#answer');
@@ -43,7 +86,7 @@ book.addEventListener('click', () => {
 
   book.classList.add('touched');
   hint.classList.add('is-hidden');
-  answer.textContent = answers[Math.floor(Math.random() * answers.length)];
+  answer.textContent = getRandomAnswer();
 
   timers.push(
     setTimeout(() => {
