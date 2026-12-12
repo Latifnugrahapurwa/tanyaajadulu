@@ -21,21 +21,25 @@ const answersPool = (typeof window !== 'undefined' && Array.isArray(window.ANSWE
   ? window.ANSWERS
   : defaultAnswers;
 
-const approvalRegex = /^(ya[—,]?|boleh[—,]?|silakan|lanjutkan|teruskan)\b/i;
+const yesRegex = /^(ya\b|oke—ya\b|jawabannya: ya\b|cenderung ya\b|lebih ke ya\b|secara umum: ya\b|untuk pertanyaan itu: ya\b|kalau pertanyaannya “apakah”: ya\b|kalau kamu butuh jawaban singkat: ya\b)/i;
+const noRegex = /^(tidak\b|sepertinya tidak\b|jawabannya: tidak\b|cenderung tidak\b|lebih baik tidak\b|untuk sekarang: tidak\b|tidak dulu\b|belum—jangan\b|sebaiknya jangan\b|lebih aman tidak\b|jawaban paling bijak: tidak\b|tidak—)/i;
+const maybeRegex = /^(mungkin\b|bisa jadi\b|tergantung\b|belum jelas\b|belum tentu\b|masih 50:50\b|kemungkinannya ada\b|jawabannya: mungkin\b|cenderung mungkin\b|belum sekarang\b|bisa ya\b|masih terlalu cepat\b|tunggu sedikit\b|perlu satu info\b|kita lihat\b|coba tanya lagi\b|ada peluang\b)/i;
 
-const approvalPool = answersPool.filter((text) => approvalRegex.test(text));
-const otherPool = answersPool.filter((text) => !approvalRegex.test(text));
+const yesPool = answersPool.filter((text) => yesRegex.test(text));
+const noPool = answersPool.filter((text) => noRegex.test(text));
+const maybePool = answersPool.filter((text) => maybeRegex.test(text));
+const otherPool = answersPool.filter((text) => !yesRegex.test(text) && !noRegex.test(text) && !maybeRegex.test(text));
 
-let availableApprovals = [];
-let availableOthers = [];
+let availableYes = [];
+let availableNo = [];
+let availableMaybe = [];
+let availableOther = [];
 
 function refillIfEmpty() {
-  if (availableApprovals.length === 0) {
-    availableApprovals = [...approvalPool];
-  }
-  if (availableOthers.length === 0) {
-    availableOthers = [...otherPool];
-  }
+  if (availableYes.length === 0) availableYes = [...yesPool];
+  if (availableNo.length === 0) availableNo = [...noPool];
+  if (availableMaybe.length === 0) availableMaybe = [...maybePool];
+  if (availableOther.length === 0) availableOther = [...otherPool];
 }
 
 function pickFrom(list) {
@@ -45,19 +49,31 @@ function pickFrom(list) {
 }
 
 function getRandomAnswer() {
-  // Bias ringan ke jawaban "approval" agar tidak terasa selalu penolakan.
-  // Jika salah satu pool kosong, fallback ke pool yang ada.
+  // Agar cocok untuk pertanyaan acak berawalan "Apakah..." / "Kira-kira...",
+  // kita seimbangkan jawaban Ya/Tidak/Mungkin, dengan sedikit bias ke Ya.
   refillIfEmpty();
 
-  const hasApprovals = availableApprovals.length > 0;
-  const hasOthers = availableOthers.length > 0;
+  const hasYes = availableYes.length > 0;
+  const hasNo = availableNo.length > 0;
+  const hasMaybe = availableMaybe.length > 0;
+  const hasOther = availableOther.length > 0;
 
-  if (!hasApprovals && hasOthers) return pickFrom(availableOthers);
-  if (!hasOthers && hasApprovals) return pickFrom(availableApprovals);
-  if (!hasApprovals && !hasOthers) return '';
+  const buckets = [];
+  if (hasYes) buckets.push({ name: 'yes', weight: 0.40, list: availableYes });
+  if (hasMaybe) buckets.push({ name: 'maybe', weight: 0.33, list: availableMaybe });
+  if (hasNo) buckets.push({ name: 'no', weight: 0.27, list: availableNo });
+  if (hasOther) buckets.push({ name: 'other', weight: 0.10, list: availableOther });
 
-  const useApproval = Math.random() < 0.45;
-  return useApproval ? pickFrom(availableApprovals) : pickFrom(availableOthers);
+  if (buckets.length === 0) return '';
+
+  const total = buckets.reduce((sum, b) => sum + b.weight, 0);
+  let r = Math.random() * total;
+  for (const b of buckets) {
+    r -= b.weight;
+    if (r <= 0) return pickFrom(b.list);
+  }
+
+  return pickFrom(buckets[buckets.length - 1].list);
 }
 
 const book = document.querySelector('#book');
