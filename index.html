@@ -1,1 +1,43 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystical Book</title><link rel="stylesheet" href="style.css"><main><header><small>THE ORACLE</small><h1>Mystical Book</h1><p id="hint">Pikirkan pertanyaanmu. Sentuh buku ketika siap.</p></header><div class="stage"><button id="book" aria-label="Buka buku"><div class="paper left"></div><div class="paper right"><span id="answer" aria-live="polite"></span></div><div class="leaf"></div><div class="cover"><div class="ornament">✧<strong>THE BOOK<br>OF ANSWERS</strong>✧</div></div><i class="ripple"></i></button></div><button id="reset" hidden>Tanyakan lagi</button></main><script src="app.js"></script></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tanya Aja Dulu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p id="hint">Sentuh untuk menemukan jawabanmu</p>
+    </header>
+
+    <div class="stage">
+      <button id="book" type="button" aria-label="Buka buku">
+        <div class="paper right">
+          <span id="answer" aria-live="polite"></span>
+        </div>
+        <div class="paper left" aria-hidden="true"></div>
+        <div class="leaf leaf-1" aria-hidden="true"></div>
+        <div class="leaf leaf-2" aria-hidden="true"></div>
+        <div class="leaf leaf-3" aria-hidden="true"></div>
+        <div class="cover" aria-hidden="true">
+          <div class="cover-face cover-front">
+            <div class="ornament">
+              <span>✧</span>
+              <strong>TANYA AJA<br>DULU</strong>
+              <span>✧</span>
+            </div>
+          </div>
+          <div class="cover-face cover-back"></div>
+        </div>
+        <i class="ripple" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <button id="reset" type="button" aria-hidden="true" tabindex="-1">Tanyakan lagi</button>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
